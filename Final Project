@@ -1,0 +1,576 @@
+import sqlite3
+from contextlib import closing
+
+from gameObjects import GameClass, GameLibrary
+
+conn = None
+
+
+# ---------------- CONNECT ---------------- #
+def connect():
+    global conn
+    if not conn:
+        DB_FILE = "gamesDB.sqlite"
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gamesTable (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            genre TEXT,
+            platform TEXT
+        )
+        """)
+
+        conn.commit()
+
+
+# ---------------- CLOSE ---------------- #
+def close():
+    global conn
+    if conn:
+        conn.close()
+        conn = None
+
+
+# ---------------- GET GAMES BY GENRE ---------------- #
+def get_games_genre(genre_name):
+    if conn is None:
+        connect()
+        if conn is None:
+            print("Could not connect to database.")
+            return []
+
+    with closing(conn.cursor()) as cursor:
+        query = '''
+            SELECT name, genre, platform
+            FROM gamesTable
+            WHERE genre = ?
+        '''
+
+        cursor.execute(query, (genre_name,))
+        rows = cursor.fetchall()
+
+        game_list = []
+
+        for row in rows:
+            game = GameClass(row["name"], row["genre"], row["platform"])
+            game_list.append(game)
+
+        return game_list
+
+
+# ---------------- ADD GAME TO LIBRARY ---------------- #
+def add_game(game_library: GameLibrary, name, game_list):
+    for row in game_list:
+        if row.name.lower() == name.lower():
+            new_game = GameClass(
+                name=row.name,
+                genre=row.genre,
+                platform=row.platform
+            )
+
+            success = game_library.add_game(new_game)
+
+            if success:
+                return new_game
+
+    return None
+
+
+# ---------------- REMOVE GAME ---------------- #
+def remove_game(game_library: GameLibrary, index):
+    return game_library.remove(index)
+
+class GameClass:
+    def __init__(self, name, genre, platform):
+        self.name = name
+        self.genre = genre
+        self.platform = platform
+
+
+class GameLibrary:
+    def __init__(self):
+        self.games = []
+
+    def add_game(self, game):
+        self.games.append(game)
+        return True
+
+    def remove(self, index):
+        if 0 <= index < len(self.games):
+            return self.games.pop(index)
+        return None
+
+from game_db import connect, close, get_games_genre
+
+def menu():
+    print("\n=== VIDEO GAME LIBRARY ===")
+    print("1. View games by genre")
+    print("2. Exit")
+
+
+def main_videogame():
+    connect()
+
+    while True:
+        menu()
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            genre = input("Enter genre: ")
+            games = get_games_genre(genre)
+
+            if len(games) == 0:
+                print("No games found.")
+            else:
+                print("\nGames found:")
+                for g in games:
+                    print(f"- {g.name} ({g.platform})")
+
+        elif choice == "2":
+            print("Goodbye!")class GameClass:
+    def __init__(self, name, genre, platform):
+        self.name = name
+        self.genre = genre
+        self.platform = platform
+
+
+class GameLibrary:
+    def __init__(self):
+        self.games = []
+
+    def add_game(self, game):
+        self.games.append(game)
+        return True
+
+    def remove(self, index):
+        if 0 <= index < len(self.games):
+            return self.games.pop(index)
+        return None
+
+from game_db import connect, close, get_games_genre
+
+def menu():
+    print("\n=== VIDEO GAME LIBRARY ===")
+    print("1. View games by genre")
+    print("2. Exit")
+
+
+def main_videogame():
+    connect()
+
+    while True:
+        menu()
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            genre = input("Enter genre: ")
+            games = get_games_genre(genre)
+
+            if len(games) == 0:
+                print("No games found.")
+            else:
+                print("\nGames found:")
+                for g in games:
+                    print(f"- {g.name} ({g.platform})")
+
+        elif choice == "2":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice")
+
+    close()
+
+
+main_videogame()
+
+import sqlite3
+from contextlib import closing
+
+from gameObjects import GameClass, GameLibrary
+
+conn = None
+
+
+# ---------------- CONNECT ---------------- #
+def connect():
+    global conn
+    if not conn:
+        DB_FILE = "gamesDB.sqlite"
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gamesTable (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            genre TEXT,
+            platform TEXT
+        )
+        """)
+
+        conn.commit()
+
+
+# ---------------- CLOSE ---------------- #
+def close():
+    global conn
+    if conn:
+        conn.close()
+        conn = None
+
+
+# ---------------- GET GAMES BY GENRE ---------------- #
+def get_games_genre(genre_name):
+    if conn is None:
+        connect()
+        if conn is None:
+            print("Could not connect to database.")
+            return []
+
+    with closing(conn.cursor()) as cursor:
+        query = '''
+            SELECT name, genre, platform
+            FROM gamesTable
+            WHERE genre = ?
+        '''
+
+        cursor.execute(query, (genre_name,))
+        rows = cursor.fetchall()
+
+        game_list = []
+
+        for row in rows:
+            game = GameClass(row["name"], row["genre"], row["platform"])
+            game_list.append(game)
+
+        return game_list
+
+
+# ---------------- ADD GAME TO LIBRARY ---------------- #
+def add_game(game_library: GameLibrary, name, game_list):
+    for row in game_list:
+        if row.name.lower() == name.lower():
+            new_game = GameClass(
+                name=row.name,
+                genre=row.genre,
+                platform=row.platform
+            )
+
+            success = game_library.add_game(new_game)
+
+            if success:
+                return new_game
+
+    return None
+
+
+# ---------------- REMOVE GAME ---------------- #
+def remove_game(game_library: GameLibrary, index):
+    return game_library.remove(index)
+
+            break
+
+        else:
+            print("Invalid choice")from game_db import connect, close, get_games_genre
+
+def menu():
+    print("\n=== VIDEO GAME LIBRARY ===")
+    print("1. View games by genre")
+    print("2. Exit")
+
+
+def main_videogame():
+    connect()
+
+    while True:
+        menu()
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            genre = input("Enter genre: ")
+            games = get_games_genre(genre)
+
+            if len(games) == 0:
+                print("No games found.")
+            else:
+                print("\nGames found:")
+                for g in games:
+                    print(f"- {g.name} ({g.platform})")
+
+        elif choice == "2":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice")
+
+    close()
+
+
+main_videogame()
+
+import sqlite3
+from contextlib import closing
+
+from gameObjects import GameClass, GameLibrary
+
+conn = None
+
+
+# ---------------- CONNECT ---------------- #
+def connect():
+    global conn
+    if not conn:
+        DB_FILE = "gamesDB.sqlite"
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gamesTable (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            genre TEXT,
+            platform TEXT
+        )
+        """)
+
+        conn.commit()
+
+
+# ---------------- CLOSE ---------------- #
+def close():
+    global conn
+    if conn:
+        conn.close()
+        conn = None
+
+
+# ---------------- GET GAMES BY GENRE ---------------- #
+def get_games_genre(genre_name):
+    if conn is None:
+        connect()
+        if conn is None:
+            print("Could not connect to database.")
+            return []
+
+    with closing(conn.cursor()) as cursor:
+        query = '''
+            SELECT name, genre, platform
+            FROM gamesTable
+            WHERE genre = ?
+        '''
+
+        cursor.execute(query, (genre_name,))
+        rows = cursor.fetchall()
+
+        game_list = []
+
+        for row in rows:
+            game = GameClass(row["name"], row["genre"], row["platform"])
+            game_list.append(game)
+
+        return game_list
+
+
+# ---------------- ADD GAME TO LIBRARY ---------------- #
+def add_game(game_library: GameLibrary, name, game_list):
+    for row in game_list:
+        if row.name.lower() == name.lower():
+            new_game = GameClass(
+                name=row.name,
+                genre=row.genre,
+                platform=row.platform
+            )
+
+            success = game_library.add_game(new_game)
+
+            if success:
+                return new_game
+
+    return None
+
+
+# ---------------- REMOVE GAME ---------------- #
+def remove_game(game_library: GameLibrary, index):
+    return game_library.remove(index)
+
+class GameClass:
+    def __init__(self, name, genre, platform):
+        self.name = name
+        self.genre = genre
+        self.platform = platform
+
+
+class GameLibrary:
+    def __init__(self):
+        self.games = []
+
+    def add_game(self, game):
+        self.games.append(game)
+        return True
+
+    def remove(self, index):
+        if 0 <= index < len(self.games):
+            return self.games.pop(index)
+        return Nonefrom game_db import connect, close, get_games_genre
+
+def menu():
+    print("\n=== VIDEO GAME LIBRARY ===")
+    print("1. View games by genre")
+    print("2. Exit")
+
+
+def main_videogame():
+    connect()
+
+    while True:
+        menu()
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            genre = input("Enter genre: ")
+            games = get_games_genre(genre)
+
+            if len(games) == 0:
+                print("No games found.")
+            else:
+                print("\nGames found:")
+                for g in games:
+                    print(f"- {g.name} ({g.platform})")
+
+        elif choice == "2":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice")
+
+    close()
+
+
+main_videogame()
+
+import sqlite3
+from contextlib import closing
+
+from gameObjects import GameClass, GameLibrary
+
+conn = None
+
+
+# ---------------- CONNECT ---------------- #
+def connect():
+    global conn
+    if not conn:
+        DB_FILE = "gamesDB.sqlite"
+        conn = sqlite3.connect(DB_FILE)
+        conn.row_factory = sqlite3.Row
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gamesTable (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            genre TEXT,
+            platform TEXT
+        )
+        """)
+
+        conn.commit()
+
+
+# ---------------- CLOSE ---------------- #
+def close():
+    global conn
+    if conn:
+        conn.close()
+        conn = None
+
+
+# ---------------- GET GAMES BY GENRE ---------------- #
+def get_games_genre(genre_name):
+    if conn is None:
+        connect()
+        if conn is None:
+            print("Could not connect to database.")
+            return []
+
+    with closing(conn.cursor()) as cursor:
+        query = '''
+            SELECT name, genre, platform
+            FROM gamesTable
+            WHERE genre = ?
+        '''
+
+        cursor.execute(query, (genre_name,))
+        rows = cursor.fetchall()
+
+        game_list = []
+
+        for row in rows:
+            game = GameClass(row["name"], row["genre"], row["platform"])
+            game_list.append(game)
+
+        return game_list
+
+
+# ---------------- ADD GAME TO LIBRARY ---------------- #
+def add_game(game_library: GameLibrary, name, game_list):
+    for row in game_list:
+        if row.name.lower() == name.lower():
+            new_game = GameClass(
+                name=row.name,
+                genre=row.genre,
+                platform=row.platform
+            )
+
+            success = game_library.add_game(new_game)
+
+            if success:
+                return new_game
+
+    return None
+
+
+# ---------------- REMOVE GAME ---------------- #
+def remove_game(game_library: GameLibrary, index):
+    return game_library.remove(index)
+
+class GameClass:
+    def __init__(self, name, genre, platform):
+        self.name = name
+        self.genre = genre
+        self.platform = platform
+
+
+class GameLibrary:
+    def __init__(self):
+        self.games = []
+
+    def add_game(self, game):
+        self.games.append(game)
+        return True
+
+    def remove(self, index):
+        if 0 <= index < len(self.games):
+            return self.games.pop(index)
+        return None
+
+
+
+    close()
+
+
+main_videogame()
